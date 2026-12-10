@@ -19,29 +19,15 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var CAN_REC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 
-  // ---------- Giọng đọc: A và B khác nhau ----------
-  var VA = null, VB = null;
-  function pickVoices() {
-    if (!('speechSynthesis' in window)) return;
-    var en = speechSynthesis.getVoices().filter(function (v) { return /^en[-_]/i.test(v.lang); });
-    var gb = en.filter(function (v) { return /GB/i.test(v.lang); }), us = en.filter(function (v) { return /US/i.test(v.lang); });
-    VA = gb[0] || en[0] || null;
-    VB = us[0] || en.filter(function (v) { return v !== VA; })[0] || VA;
-  }
-  if ('speechSynthesis' in window) { pickVoices(); speechSynthesis.addEventListener('voiceschanged', pickVoices); }
-
+  // ---------- Giọng đọc: dùng bộ đọc chung DP.tts (app.js), vai B tự lấy giọng khác vai A ----------
+  var voiceUI = null;
+  if (DP.tts.ok && window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', function () { if (voiceUI) voiceUI(); });
   var TOKEN = 0; // mỗi lần dừng/đổi trang tăng lên để hủy chuỗi đang phát
-  function stopAll() { TOKEN++; if ('speechSynthesis' in window) speechSynthesis.cancel(); clearCountdown(); }
+  function stopAll() { TOKEN++; DP.tts.stop(); clearCountdown(); }
+  // cb(lyDo): lyDo = undefined (đọc xong) | 'fail' (không phát được) ; bị dừng thì không gọi cb
   function speak(text, who, rate, cb) {
-    if (!('speechSynthesis' in window)) { toast('Trình duyệt không hỗ trợ đọc to'); return cb && cb(); }
-    var my = TOKEN, u = new SpeechSynthesisUtterance(text), v = who === 'B' ? VB : VA, done = false;
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
-    u.rate = rate; u.pitch = (v && VA === VB && who === 'B') ? 1.25 : 1;
-    function fin() { if (done) return; done = true; if (my === TOKEN && cb) cb(); }
-    u.onend = fin; u.onerror = fin;
-    // Dự phòng: một số trình duyệt không gọi onend
-    setTimeout(fin, 1500 + text.split(/\s+/).length * 650 / rate);
-    speechSynthesis.speak(u);
+    var my = TOKEN;
+    DP.tts.speak(text, { who: who, rate: rate, onend: function (r) { if (r !== 'stopped' && my === TOKEN && cb) cb(r); } });
   }
   function wordsOf(s) { return norm(s).replace(/[^a-z0-9' %-]+/g, ' ').split(/\s+/).filter(Boolean); }
   function turnMs(text) { return Math.max(1600, wordsOf(text).length * 480 / S.talkPrefs.rate) * S.talkPrefs.gap; }
@@ -108,14 +94,22 @@
 
   // Tô màu cụm từ chính trong câu
   function highlight(text, kps) {
-    var html = esc(text);
+    // Tìm vị trí trên chữ gốc (không trên HTML) để cụm sau không khớp nhầm vào thẻ của cụm trước
+    var low = text.toLowerCase(), spans = [];
     kps.forEach(function (k) {
-      var p = k.en.replace(/\(.*?\)/g, '').split('/')[0].trim();
+      var p = k.en.replace(/\(.*?\)/g, '').split('/')[0].trim().toLowerCase();
       if (p.length < 3) return;
-      var re = new RegExp('(' + esc(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
-      html = html.replace(re, '<mark title="' + esc(k.vi) + '">$1</mark>');
+      var at = low.indexOf(p);
+      while (at >= 0 && spans.some(function (s) { return at < s.b && at + p.length > s.a; })) at = low.indexOf(p, at + 1);
+      if (at >= 0) spans.push({ a: at, b: at + p.length, vi: k.vi });
     });
-    return html;
+    spans.sort(function (x, y) { return x.a - y.a; });
+    var html = '', pos = 0;
+    spans.forEach(function (s) {
+      html += esc(text.slice(pos, s.a)) + '<mark title="' + esc(s.vi) + '" tabindex="0">' + esc(text.slice(s.a, s.b)) + '</mark>';
+      pos = s.b;
+    });
+    return html + esc(text.slice(pos));
   }
 
   // ---------- Trang một đoạn hội thoại ----------
@@ -143,6 +137,10 @@
           '<label>Tốc độ <select id="rate">' + [[0.7, 'Chậm 0.7'], [0.85, 'Vừa 0.85'], [1, 'Thường 1.0']].map(function (o) { return '<option value="' + o[0] + '"' + (+P.rate === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
           '<label>Khoảng dừng <select id="gap">' + [[1, 'Ngắn'], [1.3, 'Vừa'], [1.8, 'Dài']].map(function (o) { return '<option value="' + o[0] + '"' + (+P.gap === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
           '<label class="tog"><input type="checkbox" id="hide"' + (P.hide ? ' checked' : '') + '> Ẩn chữ (chỉ nghe)</label>' +
+        '</div>' +
+        '<div class="ctl-row small">' +
+          '<label>Giọng đọc <select id="voice"></select></label>' +
+          '<button class="btn ghost sm" type="button" id="testVoice">🔊 Thử giọng</button>' +
         '</div>' +
         '<p class="small muted" id="status" aria-live="polite" style="margin:0">Chọn một chế độ để bắt đầu. Cụm từ <mark>tô màu</mark> là cụm cần nhớ: rê chuột hoặc chạm để xem nghĩa.</p>' +
       '</div>' +
@@ -174,6 +172,9 @@
 
     var chat = $('#chat'), rows = $all('.line', chat), status = $('#status'), stopBtn = $('#stopBtn');
     function setStatus(s) { status.textContent = s; }
+    // Chạm / Enter vào cụm tô màu để xem nghĩa (title không hiện trên điện thoại)
+    function showMeaning(e) { var m = e.target.closest && e.target.closest('mark[title]'); if (m && (e.type === 'click' || e.key === 'Enter')) toast(m.textContent + ' = ' + m.title); }
+    chat.addEventListener('click', showMeaning); chat.addEventListener('keydown', showMeaning);
     function active(i) { rows.forEach(function (r, k) { r.classList.toggle('now', k === i); }); if (rows[i]) rows[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     function finish(mode) {
       active(-1); stopBtn.disabled = true;
@@ -189,16 +190,35 @@
         if (i >= d.lines.length) return finish(mode);
         var l = d.lines[i], row = rows[i]; active(i);
         var nextStep = function () { i++; setTimeout(step, 350); };
+        // Không phát được tiếng: dừng chuỗi và báo rõ thay vì chạy tiếp trong im lặng
+        var spoke = function (then) { return function (r) { if (r === 'fail') { stopAll(); active(-1); stopBtn.disabled = true; setStatus('Không phát được giọng đọc. Xem hướng dẫn ở cuối màn hình hoặc chọn giọng khác.'); return; } then(); }; };
         if (mode === 'A' || mode === 'B') {
           if (l.speaker === mode) countdown(row, turnMs(l.en) * 1.15, nextStep);
-          else speak(l.en, l.speaker, rate, nextStep);
+          else speak(l.en, l.speaker, rate, spoke(nextStep));
         } else if (mode === 'shadow') {
-          speak(l.en, l.speaker, rate, function () { countdown(row, turnMs(l.en), nextStep); });
-        } else speak(l.en, l.speaker, rate, nextStep);
+          speak(l.en, l.speaker, rate, spoke(function () { countdown(row, turnMs(l.en), nextStep); }));
+        } else speak(l.en, l.speaker, rate, spoke(nextStep));
       })();
     }
     $all('[data-mode]', main).forEach(function (b) { b.onclick = function () { run(b.dataset.mode); }; });
     stopBtn.onclick = function () { stopAll(); active(-1); stopBtn.disabled = true; setStatus('Đã dừng.'); };
+    // Danh sách giọng tiếng Anh trên máy (Chrome nạp giọng chậm nên vẽ lại khi có sự kiện voiceschanged)
+    function fillVoices() {
+      var sel = $('#voice'); if (!sel) return;
+      var vs = DP.tts.voices(), cur = S.voice || '';
+      sel.innerHTML = '<option value="">Tự động' + (DP.tts.pick('A') ? ' (' + esc(DP.tts.pick('A').name.replace(/ - English.*$/, '')) + ')' : '') + '</option>' +
+        vs.map(function (v) { return '<option value="' + esc(v.name) + '"' + (v.name === cur ? ' selected' : '') + '>' + esc(v.name.replace(/ - English.*$/, '')) + ' · ' + esc(v.lang) + (v.localService ? '' : ' · online') + '</option>'; }).join('');
+      if (!DP.tts.ok) sel.innerHTML = '<option>Trình duyệt không hỗ trợ</option>';
+    }
+    fillVoices(); voiceUI = fillVoices;
+    $('#voice').onchange = function () { S.voice = this.value || undefined; DP.save(); speak('This is the voice you selected.', 'A', +P.rate); };
+    $('#testVoice').onclick = function () {
+      stopAll(); setStatus('Đang thử giọng A rồi giọng B…');
+      speak('Hello, I am speaker A.', 'A', +P.rate, function (r) {
+        if (r === 'fail') return setStatus('Không phát được giọng đọc. Xem hướng dẫn ở cuối màn hình.');
+        speak('And I am speaker B.', 'B', +P.rate, function (r2) { setStatus(r2 === 'fail' ? 'Giọng B không phát được.' : 'Nghe được cả hai giọng? Vậy là sẵn sàng luyện rồi!'); });
+      });
+    };
     $('#rate').onchange = function () { P.rate = +this.value; DP.save(); };
     $('#gap').onchange = function () { P.gap = +this.value; DP.save(); };
     $('#hide').onchange = function () { P.hide = this.checked; chat.classList.toggle('blind', P.hide); rows.forEach(function (r) { r.classList.remove('shown'); }); DP.save(); };

@@ -84,19 +84,84 @@
     var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
   }
-  var VOICE = null;
-  function pickVoice() {
-    if (!('speechSynthesis' in window)) return;
-    var vs = speechSynthesis.getVoices();
-    VOICE = vs.filter(function (v) { return /^en-GB/i.test(v.lang); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
-  }
-  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function say(text) {
-    if (!('speechSynthesis' in window)) return toast('Trình duyệt không hỗ trợ đọc to');
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text); u.lang = VOICE ? VOICE.lang : 'en-GB'; if (VOICE) u.voice = VOICE; u.rate = .92;
-    speechSynthesis.speak(u);
-  }
+  // ---------- Đọc to (Web Speech) – dùng chung cho cả web ----------
+  // Xử lý các lỗi hay gặp: giọng online im lặng, Chrome bỏ câu khi cancel() rồi speak() ngay,
+  // utterance bị dọn rác nên không có onend, trình duyệt trong app (Zalo/Facebook) không có TTS.
+  var TTS = (function () {
+    var ok = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    var synth = ok ? window.speechSynthesis : null;
+    var voices = [], bad = {}, keep = [], seq = 0, helped = false;
+    function load() { if (ok) voices = synth.getVoices().filter(function (v) { return /^en([-_]|$)/i.test(v.lang); }); }
+    if (ok) { load(); if (synth.addEventListener) synth.addEventListener('voiceschanged', load); else synth.onvoiceschanged = load; }
+    function rank(v) {
+      var s = 0;
+      if (/Microsoft.*Natural/i.test(v.name)) s += 12;   // giọng tự nhiên của Edge: hay, ổn định
+      else if (v.localService) s += 10;                 // giọng có sẵn trên máy: không cần mạng
+      else if (/Google/i.test(v.name)) s += 5;           // giọng online của Chrome: đôi khi im lặng
+      if (/GB/i.test(v.lang)) s += 3; else if (/US/i.test(v.lang)) s += 2;
+      return s;
+    }
+    function list() { return voices.filter(function (v) { return !bad[v.name]; }).sort(function (a, b) { return rank(b) - rank(a); }); }
+    function byName(n) { return list().filter(function (v) { return v.name === n; })[0]; }
+    function pick(who) {
+      var L = list(), a = (S.voice && byName(S.voice)) || L[0] || null;
+      if (who !== 'B') return a;
+      var diff = L.filter(function (v) { return a && v.name !== a.name; });
+      // Vai B: ưu tiên giọng khác giọng A, khác giọng vùng (Anh/Mỹ) nếu có
+      return diff.filter(function (v) { return a && v.lang !== a.lang; })[0] || diff[0] || a;
+    }
+    function help(kind) {
+      if (helped) return; helped = true;
+      var box = document.createElement('div'); box.className = 'tts-help'; box.setAttribute('role', 'alert');
+      box.innerHTML = '<b>' + (kind === 'none' ? 'Trình duyệt này không có chức năng đọc to.' : 'Máy chưa phát được giọng đọc tiếng Anh.') + '</b>' +
+        '<ul>' + (kind === 'none' ? '<li>Nếu bạn mở link từ <b>Zalo, Facebook, Messenger</b>: bấm ⋮ hoặc ⋯ → <b>Mở bằng Chrome / Safari</b>.</li>' : '') +
+        '<li>Kiểm tra âm lượng, tắt chế độ im lặng; dùng <b>Chrome</b> hoặc <b>Edge</b> bản mới.</li>' +
+        '<li><b>Windows:</b> Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng → English.</li>' +
+        '<li><b>Android:</b> Cài đặt → Hệ thống → Ngôn ngữ → Đầu ra chuyển văn bản thành lời nói → chọn Google, tải dữ liệu tiếng Anh.</li>' +
+        '<li><b>iPhone:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → English.</li>' +
+        (kind === 'none' ? '' : '<li>Hoặc chọn giọng khác ở mục <b>Giọng đọc</b> trong trang Hội thoại.</li>') +
+        '</ul><button class="btn sm" type="button">Đã hiểu</button>';
+      document.body.appendChild(box);
+      box.querySelector('button').onclick = function () { box.remove(); helped = false; };
+    }
+    function speak(text, opt) {
+      opt = opt || {};
+      if (!ok) { help('none'); if (opt.onend) opt.onend('fail'); return; }
+      var my = ++seq;
+      function go(attempt) {
+        if (my !== seq) return;
+        var u = new SpeechSynthesisUtterance(text), v = attempt < 2 ? pick(opt.who) : null, a = pick('A');
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+        u.rate = opt.rate || 0.92;
+        u.pitch = opt.who === 'B' && v && a && v.name === a.name ? 1.25 : 1;
+        var started = false, over = false, wd, fb;
+        function clean() { over = true; clearTimeout(wd); clearTimeout(fb); var k = keep.indexOf(u); if (k >= 0) keep.splice(k, 1); }
+        function fin(r) { if (over) return; clean(); if (my === seq && opt.onend) opt.onend(r); }
+        function retry() {
+          if (over) return; clean(); if (my !== seq) return;
+          if (v) bad[v.name] = 1;
+          if (attempt < 2) { synth.cancel(); setTimeout(function () { go(attempt + 1); }, 150); }
+          else { help('fail'); if (opt.onend) opt.onend('fail'); }
+        }
+        u.onstart = function () {
+          started = true;
+          // Dự phòng khi trình duyệt không gọi onend: tính từ lúc BẮT ĐẦU nói
+          fb = setTimeout(function () { fin(); }, 2500 + text.split(/\s+/).length * 750 / u.rate);
+        };
+        u.onend = function () { fin(); };
+        u.onerror = function (e) { if (e.error === 'interrupted' || e.error === 'canceled') fin('stopped'); else retry(); };
+        wd = setTimeout(function () { if (!started) retry(); }, attempt === 0 ? 3500 : 2500);
+        keep.push(u); // giữ tham chiếu để Chrome không dọn rác utterance
+        if (synth.paused) synth.resume();
+        synth.speak(u);
+      }
+      if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function () { go(0); }, 80); }
+      else go(0);
+    }
+    function stop() { seq++; if (ok) synth.cancel(); }
+    return { ok: ok, speak: speak, stop: stop, pick: pick, voices: function () { return list(); } };
+  })();
+  function say(text) { TTS.speak(text, { rate: 0.92 }); }
   function sayBtn(text) { return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Nghe phát âm">🔊</button>'; }
   function kindBadge(u) { return u.kind === 'grammar' ? '<span class="badge g">Ngữ pháp</span>' : '<span class="badge v">Từ vựng</span>'; }
   function unitPct(u) { var r = S.units[u.id]; return r && r.best != null ? r.best : r && r.best2 != null ? r.best2 : null; }
@@ -145,7 +210,7 @@
   };
   // Cho phép file khác (assets/talk.js) đăng ký trang mới
   window.DP = {
-    ROUTES: null, S: S, save: save, esc: esc, rich: rich, $: $, $all: $all, norm: norm, toast: toast, say: say, sayBtn: sayBtn,
+    ROUTES: null, S: S, save: save, esc: esc, rich: rich, $: $, $all: $all, norm: norm, toast: toast, say: say, sayBtn: sayBtn, tts: TTS,
     today: today, touchStreak: touchStreak, addCardKeys: addCardKeys, renderQ: function (q, n, id) { return renderQ(q, n, id); },
     nav: {}
   };
