@@ -3,8 +3,9 @@
 Web tự học tiếng Anh cho người Việt, trình độ B2, C1, C2:
 
 - **54 Unit** xen kẽ ngữ pháp và từ vựng theo chủ đề.
-- **690 bài tập** chấm ngay, có giải thích tiếng Việt.
-- **626 từ vựng** kèm ví dụ, nút đọc to, thẻ từ lặp lại ngắt quãng.
+- **1.607 bài tập** chấm ngay, có giải thích tiếng Việt: Bộ 1 cơ bản, Bộ 2 mở rộng, chế độ trộn 10 câu.
+- **68 hội thoại công việc** (kinh tế, vận tải, xe tải, chi phí, thu mua, đàm phán, xuất nhập khẩu) luyện **shadowing**: nghe, nhại theo, nhập vai, ghi âm, chấm phát âm.
+- **700+ từ vựng và cụm từ**, 89 mẫu câu, thẻ từ lặp lại ngắt quãng.
 - **Sổ lỗi sai** và **kế hoạch 30 ngày**.
 
 Ví dụ trong bài gắn nhiều với công việc văn phòng, thu mua, logistics và xuất nhập khẩu.
@@ -26,8 +27,10 @@ Sau đó mở http://localhost:8790. Tiến độ học lưu trong trình duyệ
 | `index.html` | Khung trang |
 | `assets/app.js` | Router, bài tập, thẻ từ, kế hoạch, sổ lỗi sai |
 | `assets/app.css` | Giao diện sáng/tối, responsive |
-| `data/*.js` | Nội dung các Unit (`window.DEST_UNITS`) |
-| `tools/check_data.js` | Kiểm tra dữ liệu: `node tools/check_data.js` |
+| `data/*.js` | Nội dung các Unit (`window.DEST_UNITS`), bài tập bổ sung (`DEST_EXTRA`), hội thoại (`DEST_DIALOGUES`) |
+| `assets/talk.js` | Trang hội thoại và shadowing |
+| `tools/check_data.js`, `tools/check_extra.js` | Kiểm tra dữ liệu |
+| `tools/build_dialogues.py` | Sinh `data/dialogues.js` từ dữ liệu hội thoại (giữ thứ tự cũ, chỉ thêm mới) |
 
 ## Bản quyền nội dung
 

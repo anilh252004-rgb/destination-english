@@ -16,7 +16,15 @@
     return a.level === b.level ? a.no - b.no : (a.level === 'b2' ? -1 : 1);
   });
   var BY_ID = {};
-  UNITS.forEach(function (u) { BY_ID[u.id] = u; });
+  UNITS.forEach(function (u) { BY_ID[u.id] = u; u.extra = []; });
+  // Bộ 2 – bài tập mở rộng (data/extra_*.js). Không đụng vào u.exercises để giữ khóa Sổ lỗi sai cũ.
+  (window.DEST_EXTRA || []).forEach(function (x) { var u = BY_ID[x.unit]; if (u) u.extra = u.extra.concat(x.exercises || []); });
+  // Lấy câu theo khóa: "b2-01:3" (Bộ 1) hoặc "b2-01:x3" (Bộ 2)
+  function getQ(id) {
+    var p = id.split(':'), u = BY_ID[p[0]]; if (!u || p[1] == null) return null;
+    var q = p[1].charAt(0) === 'x' ? u.extra[+p[1].slice(1)] : (u.exercises || [])[+p[1]];
+    return q ? { u: u, q: q } : null;
+  }
 
   // Kế hoạch 30 ngày: B2 ngày 1–14 (2 Unit/ngày), ôn ngày 15, C1–C2 ngày 16–28, ôn 29–30.
   function buildPlan() {
@@ -91,18 +99,39 @@
   }
   function sayBtn(text) { return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Nghe phát âm">🔊</button>'; }
   function kindBadge(u) { return u.kind === 'grammar' ? '<span class="badge g">Ngữ pháp</span>' : '<span class="badge v">Từ vựng</span>'; }
-  function unitPct(u) { var r = S.units[u.id]; return r && r.best != null ? r.best : null; }
+  function unitPct(u) { var r = S.units[u.id]; return r && r.best != null ? r.best : r && r.best2 != null ? r.best2 : null; }
 
   // ---------- Thẻ từ (Leitner 5 hộp) ----------
   var INTERVAL = [0, 1, 3, 7, 16, 35];
   function allCards() {
     var out = [];
-    UNITS.forEach(function (u) { (u.vocab || []).forEach(function (v, i) { out.push({ key: u.id + '#' + i, u: u, v: v }); }); });
+    UNITS.forEach(function (u) { (u.vocab || []).forEach(function (v, i) { out.push({ key: u.id + '#' + i, u: u, v: v, src: 'Unit ' + u.no + ' · ' + u.titleVi }); }); });
+    var D = window.DEST_DIALOGUES;
+    if (D) {
+      D.dialogues.forEach(function (d) {
+        d.keyPhrases.forEach(function (k, i) { out.push({ key: 'dlg' + d.id + '#' + i, v: { en: k.en, vi: k.vi, ex: exampleFor(d, k.en) }, src: 'Hội thoại ' + d.id + ' · ' + d.titleVi }); });
+      });
+      D.words.forEach(function (w, i) {
+        var d = w.d && w.d[0] ? D.dialogues[w.d[0] - 1] : null;
+        out.push({ key: 'dlgw#' + i, v: { en: w.en, pos: w.pos, vi: w.vi, ex: d ? exampleFor(d, w.en) : '' }, src: d ? 'Hội thoại ' + d.id + ' · ' + d.titleVi : 'Từ vựng hội thoại' });
+      });
+    }
     return out;
   }
   function dueCards() {
     var t = today();
     return allCards().filter(function (c) { var s = S.cards[c.key]; return s && s.due <= t; });
+  }
+  // Câu trong hội thoại chứa cụm từ (để làm ví dụ cho thẻ)
+  function exampleFor(d, phrase) {
+    var p = phrase.toLowerCase().replace(/\(.*?\)/g, '').split('/')[0].trim();
+    var hit = d.lines.filter(function (l) { return l.en.toLowerCase().indexOf(p) >= 0; })[0];
+    return hit ? hit.en : '';
+  }
+  function addCardKeys(keys) {
+    var n = 0;
+    keys.forEach(function (k) { if (!S.cards[k]) { S.cards[k] = { box: 0, due: today() }; n++; } });
+    save(); return n;
   }
   function addUnitCards(u) {
     var n = 0;
@@ -113,6 +142,12 @@
   // ---------- Router ----------
   var ROUTES = {
     '': home, 'level': levelPage, 'unit': unitPage, 'cards': cardsPage, 'plan': planPage, 'mistakes': mistakesPage
+  };
+  // Cho phép file khác (assets/talk.js) đăng ký trang mới
+  window.DP = {
+    ROUTES: null, S: S, save: save, esc: esc, rich: rich, $: $, $all: $all, norm: norm, toast: toast, say: say, sayBtn: sayBtn,
+    today: today, touchStreak: touchStreak, addCardKeys: addCardKeys, renderQ: function (q, n, id) { return renderQ(q, n, id); },
+    nav: {}
   };
   function route() {
     var parts = location.hash.replace(/^#\/?/, '').split('/');
@@ -171,6 +206,7 @@
             '<span class="small muted">' + d + '/' + us.length + ' Unit · ' + pct + '%</span></a>';
         }).join('') +
       '</div>' +
+      (window.DEST_DIALOGUES ? '<a class="card home-talk" href="#/talk"><span class="big">🗣️</span><span><b>Hội thoại công việc · Shadowing</b><br><span class="small muted">' + window.DEST_DIALOGUES.dialogues.length + ' đoạn hội thoại kinh tế, logistics, thu mua: nghe, nhại theo, nhập vai, chấm phát âm.</span></span></a>' : '') +
       (UNITS.length ? '' : '<div class="card empty" style="margin-top:16px">Chưa có dữ liệu bài học. Kiểm tra thư mục <code>data/</code>.</div>');
   }
 
@@ -191,7 +227,7 @@
           return '<a class="card unit-card" href="#/unit/' + u.id + '">' +
             '<div class="row" style="justify-content:space-between"><span class="no">UNIT ' + u.no + '</span>' + kindBadge(u) + '</div>' +
             '<h3>' + esc(u.titleVi) + '</h3><span class="muted small">' + esc(u.title) + '</span>' +
-            '<div class="row small muted"><span>' + (u.exercises || []).length + ' câu</span>' +
+            '<div class="row small muted"><span>' + ((u.exercises || []).length + u.extra.length) + ' câu</span>' +
             (u.vocab && u.vocab.length ? '<span>· ' + u.vocab.length + ' từ</span>' : '') +
             (p != null ? '<span class="badge done" style="margin-left:auto">' + p + '%</span>' : '') + '</div></a>';
         }).join('') + '</div>';
@@ -201,12 +237,12 @@
   }
 
   // ---------- Trang Unit ----------
-  function unitPage(uid, tab) {
+  function unitPage(uid, tab, set) {
     var u = BY_ID[uid]; if (!u) return home();
     var L = LEVELS[u.level], main = $('#main');
     var idx = UNITS.indexOf(u), prev = UNITS[idx - 1], next = UNITS[idx + 1];
     tab = tab || 'lesson';
-    var tabs = [['lesson', '📖 Bài học'], ['practice', '✍️ Luyện tập (' + (u.exercises || []).length + ')']];
+    var tabs = [['lesson', '📖 Bài học'], ['practice', '✍️ Luyện tập (' + ((u.exercises || []).length + u.extra.length) + ')']];
     if (u.vocab && u.vocab.length) tabs.push(['vocab', '🗂️ Từ vựng (' + u.vocab.length + ')']);
     main.innerHTML = '<div class="narrow"><div class="crumbs"><a href="#/">Trang chủ</a> › <a href="#/level/' + L.id + '">' + L.name + '</a> › Unit ' + u.no + '</div>' +
       '<div class="row">' + kindBadge(u) + '<span class="muted small">Unit ' + u.no + ' · ' + L.name + '</span></div>' +
@@ -221,7 +257,7 @@
       '</div></div>';
     $all('[data-tab]', main).forEach(function (b) { b.onclick = function () { location.hash = '#/unit/' + u.id + '/' + b.dataset.tab; }; });
     var pane = $('#pane');
-    if (tab === 'practice') practice(u, pane);
+    if (tab === 'practice') practice(u, pane, set);
     else if (tab === 'vocab') vocabPane(u, pane);
     else lessonPane(u, pane);
   }
@@ -271,34 +307,48 @@
     return h + '<div class="fbwrap" aria-live="polite"></div></div>';
   }
 
-  function practice(u, pane) {
-    var qs = u.exercises || [];
+  // set: '1' = Bộ 1 (cơ bản, câu gốc), '2' = Bộ 2 (mở rộng), 'mix' = trộn 10 câu ngẫu nhiên từ cả hai bộ
+  function practice(u, pane, set) {
+    var base = (u.exercises || []).map(function (q, i) { return { q: q, id: qid(u, i) }; });
+    var ext = u.extra.map(function (q, i) { return { q: q, id: u.id + ':x' + i }; });
+    if (!ext.length || (set !== '2' && set !== 'mix')) set = '1';
+    var items = set === '1' ? base : set === '2' ? ext : shuffle(base.concat(ext)).slice(0, 10);
+    var r0 = S.units[u.id] || {};
     var res = {}; // index -> true/false
-    pane.innerHTML = '<p class="muted">Làm lần lượt từng câu, đáp án và giải thích hiện ngay. Câu sai tự vào <a href="#/mistakes">Sổ lỗi sai</a>.</p>' +
-      qs.map(function (q, i) { return renderQ(q, i + 1, qid(u, i)); }).join('') +
-      '<div class="card scorebar"><div><b id="sc">0</b> / ' + qs.length + ' câu đúng · đã làm <span id="dn">0</span></div>' +
-      '<button class="btn ghost sm" id="redo">Làm lại</button></div>';
+    var sets = [['1', 'Bộ 1 · cơ bản (' + base.length + ')', r0.best], ['2', 'Bộ 2 · mở rộng (' + ext.length + ')', r0.best2], ['mix', '🔀 Trộn 10 câu', null]];
+    pane.innerHTML = (ext.length ? '<div class="filters" role="group" aria-label="Chọn bộ bài tập">' + sets.map(function (s) {
+        return '<a class="chip' + (s[0] === set ? ' on' : '') + '" href="#/unit/' + u.id + '/practice/' + s[0] + '"' + (s[0] === set ? ' aria-current="true"' : '') + '>' + s[1] +
+          (s[2] != null ? ' · ' + s[2] + '%' : '') + '</a>';
+      }).join('') + '</div>' : '') +
+      '<p class="muted">' + (set === 'mix' ? 'Mỗi lần vào là một bộ 10 câu khác nhau, trộn từ cả hai bộ: cách tốt để kiểm tra trí nhớ.' :
+        'Làm lần lượt từng câu, đáp án và giải thích hiện ngay.') + ' Câu sai tự vào <a href="#/mistakes">Sổ lỗi sai</a>.</p>' +
+      items.map(function (it, i) { return renderQ(it.q, i + 1, it.id); }).join('') +
+      '<div class="card scorebar"><div><b id="sc">0</b> / ' + items.length + ' câu đúng · đã làm <span id="dn">0</span></div>' +
+      '<button class="btn ghost sm" id="redo">' + (set === 'mix' ? 'Trộn bộ khác' : 'Làm lại') + '</button></div>';
     function mark(i, ok, q, given) {
       if (res[i] != null) return; res[i] = ok;
-      var box = $('[data-qid="' + qid(u, i) + '"] .fbwrap', pane);
+      var id = items[i].id;
+      var box = $('.fbwrap', $all('.q', pane)[i]);
       var ans = q.t === 'mc' ? q.opts[q.a] : q.a[0];
       box.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✔ Chính xác!' : '✘ Chưa đúng. Đáp án: <b>' + esc(ans) + '</b>') +
         (q.why ? '<span class="why">' + rich(q.why) + '</span>' : '') + '</div>';
-      var id = qid(u, i);
       if (ok) { if (S.wrong[id]) delete S.wrong[id]; }
       else S.wrong[id] = { n: ((S.wrong[id] || {}).n || 0) + 1, at: today(), given: given };
       var done = Object.keys(res).length, right = Object.keys(res).filter(function (k) { return res[k]; }).length;
       $('#sc').textContent = right; $('#dn').textContent = done;
-      if (done === qs.length) {
-        var pct = Math.round(right / qs.length * 100), r = S.units[u.id] = S.units[u.id] || {};
-        r.last = pct; r.best = Math.max(r.best || 0, pct); r.tries = (r.tries || 0) + 1;
-        toast(pct >= 80 ? 'Hoàn thành ' + pct + '%! Rất tốt 🎉' : 'Hoàn thành ' + pct + '%. Xem lại các câu sai nhé.');
+      if (done === items.length) {
+        var pct = Math.round(right / items.length * 100), r = S.units[u.id] = S.units[u.id] || {};
+        if (set === '1') { r.last = pct; r.best = Math.max(r.best || 0, pct); r.tries = (r.tries || 0) + 1; }
+        else if (set === '2') { r.last2 = pct; r.best2 = Math.max(r.best2 || 0, pct); r.tries2 = (r.tries2 || 0) + 1; }
+        else r.mix = (r.mix || 0) + 1;
+        var more = set === '1' && ext.length ? ' Làm tiếp Bộ 2 để nhớ lâu hơn.' : '';
+        toast(pct >= 80 ? 'Hoàn thành ' + pct + '%! Rất tốt 🎉' + more : 'Hoàn thành ' + pct + '%. Xem lại các câu sai nhé.');
         if (u.vocab && u.vocab.length) addUnitCards(u);
       }
       save(); touchStreak();
     }
     $all('.q', pane).forEach(function (el, i) {
-      var q = qs[i];
+      var q = items[i].q;
       if (q.t === 'mc') {
         $all('.opt', el).forEach(function (b) {
           b.onclick = function () {
@@ -320,7 +370,7 @@
         };
       }
     });
-    $('#redo').onclick = function () { practice(u, pane); window.scrollTo(0, pane.offsetTop - 80); };
+    $('#redo').onclick = function () { practice(u, pane, set); window.scrollTo(0, pane.offsetTop - 80); };
   }
 
   // ---------- Thẻ từ ----------
@@ -343,7 +393,7 @@
         '<div class="flash"><div class="flash-inner" id="fc" tabindex="0" role="button" aria-label="Lật thẻ">' +
           '<div class="face"><div class="big">' + esc(v.en) + '</div><div class="muted">' + esc(v.pos || '') + '</div><div style="margin-top:10px">' + sayBtn(v.en) + '</div></div>' +
           '<div class="face back"><div class="big" style="font-size:1.4rem">' + esc(v.vi) + '</div>' + (v.ex ? '<p style="margin-top:12px">' + esc(v.ex) + ' ' + sayBtn(v.ex) + '</p>' : '') +
-          '<div class="small muted">Unit ' + c.u.no + ' · ' + esc(c.u.titleVi) + '</div></div>' +
+          '<div class="small muted">' + esc(c.src) + '</div></div>' +
         '</div></div>' +
         '<div class="grade"><button class="btn bad" data-g="0">Chưa nhớ<small>phím 1</small></button><button class="btn ghost" data-g="1">Hơi nhớ<small>phím 2</small></button><button class="btn ok" data-g="2">Nhớ rõ<small>phím 3</small></button></div></div>';
       var fc = $('#fc');
@@ -392,8 +442,8 @@
   function mistakesPage() {
     var main = $('#main');
     var items = Object.keys(S.wrong).map(function (id) {
-      var p = id.split(':'), u = BY_ID[p[0]], q = u && u.exercises[+p[1]];
-      return q ? { id: id, u: u, i: +p[1], q: q, w: S.wrong[id] } : null;
+      var g = getQ(id);
+      return g ? { id: id, u: g.u, q: g.q, w: S.wrong[id] } : null;
     }).filter(Boolean).sort(function (a, b) { return b.w.n - a.w.n; });
     if (!items.length) {
       main.innerHTML = '<div class="narrow"><h1>Sổ lỗi sai</h1><div class="card empty"><p style="font-size:2rem;margin:0">🎯</p><p>Chưa có câu sai nào. Câu bạn làm sai sẽ tự xuất hiện ở đây để ôn lại.</p></div></div>';
@@ -420,5 +470,7 @@
     });
   }
 
-  route();
+  window.DP.ROUTES = ROUTES;
+  // Chạy router sau khi các file khác (talk.js) đã đăng ký xong
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route); else route();
 })();

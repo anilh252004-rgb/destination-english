@@ -175,4 +175,46 @@ code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; backg
 .week-h { margin: 22px 0 8px; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: .92rem; z-index: 50; }
+a.chip { text-decoration: none; color: var(--text); }
+a.chip.on { color: var(--accent-text); }
+
+/* Hội thoại & Shadowing */
+.how ol { margin: 6px 0 0; padding-left: 1.3em; } .how li { margin-bottom: 3px; }
+.search { flex: 1 1 200px; min-width: 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.shadow-ctl { position: sticky; top: 62px; z-index: 5; display: grid; gap: 10px; margin: 14px 0 18px; padding: 14px 16px; }
+.ctl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ctl-row label { display: inline-flex; gap: 6px; align-items: center; }
+.ctl-row select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.tog input { width: 18px; height: 18px; accent-color: var(--accent); }
+@media (max-width: 760px) { .shadow-ctl { position: static; } .ctl-row .btn { flex: 1 1 40%; padding: 8px 10px; } }
+@media (max-height: 700px) { .shadow-ctl { position: static; } }
+mark { background: color-mix(in srgb, var(--warn-bg) 80%, transparent); color: inherit; border-bottom: 2px solid var(--warn); border-radius: 3px; padding: 0 2px; }
+.chat { display: grid; gap: 12px; }
+.line { display: flex; gap: 10px; align-items: flex-start; }
+.line.B { flex-direction: row-reverse; }
+.who { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--accent-2); color: var(--accent); }
+.line.B .who { background: var(--warn-bg); color: var(--warn); }
+.bubble { max-width: 85%; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); transition: border-color .2s, box-shadow .2s; }
+.line.A .bubble { border-top-left-radius: 4px; } .line.B .bubble { border-top-right-radius: 4px; }
+.line.now .bubble { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-2); }
+.bubble .en { font-size: 1.08rem; line-height: 1.55; }
+.bubble mark { background: color-mix(in srgb, var(--warn-bg) 80%, transparent); color: inherit; border-bottom: 2px solid var(--warn); border-radius: 3px; padding: 0 2px; cursor: help; }
+.tools { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+.tools button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; cursor: pointer; font-size: .85rem; min-height: 32px; }
+.tools button:hover { border-color: var(--accent); }
+.tools button.live { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.reveal { display: none; border: 1px dashed var(--line); background: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.chat.blind .line:not(.shown) .en { display: none; }
+.chat.blind .line:not(.shown) .reveal { display: inline-block; }
+.turn-bar { margin: 8px 0 0 44px; max-width: 85%; font-size: .85rem; color: var(--ok); }
+.line.B .turn-bar { margin: 8px 44px 0 auto; text-align: right; }
+.line { flex-wrap: wrap; } .line .turn-bar { flex-basis: 100%; }
+.turn-bar i { display: block; height: 6px; margin-top: 4px; border-radius: 999px; background: var(--ok); transform-origin: left; animation: shrink linear forwards; }
+@keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.result:empty { display: none; } .result { margin-top: 8px; }
+.score { padding: 8px 10px; border-radius: 10px; margin-bottom: 4px; }
+.score.ok { background: var(--ok-bg); } .score.mid { background: var(--warn-bg); } .score.no { background: var(--bad-bg); }
+.score .hit { color: var(--ok); } .score .miss { color: var(--bad); text-decoration: underline wavy; }
+.home-talk { display: flex; gap: 16px; align-items: center; margin-top: 14px; text-decoration: none; color: var(--text); }
+.home-talk .big { font-size: 2.2rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
