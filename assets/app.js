@@ -16,13 +16,15 @@
     return a.level === b.level ? a.no - b.no : (a.level === 'b2' ? -1 : 1);
   });
   var BY_ID = {};
-  UNITS.forEach(function (u) { BY_ID[u.id] = u; u.extra = []; });
+  UNITS.forEach(function (u) { BY_ID[u.id] = u; u.extra = []; u.extra3 = []; });
   // Bộ 2 – bài tập mở rộng (data/extra_*.js). Không đụng vào u.exercises để giữ khóa Sổ lỗi sai cũ.
   (window.DEST_EXTRA || []).forEach(function (x) { var u = BY_ID[x.unit]; if (u) u.extra = u.extra.concat(x.exercises || []); });
-  // Lấy câu theo khóa: "b2-01:3" (Bộ 1) hoặc "b2-01:x3" (Bộ 2)
+  // Bộ 3 – bài tập kiểu đề thi (data/extra3.js, sinh từ bai_tap_bo3/*.md), khóa "b2-01:y3"
+  (window.DEST_EXTRA3 || []).forEach(function (x) { var u = BY_ID[x.unit]; if (u) u.extra3 = u.extra3.concat(x.exercises || []); });
+  // Lấy câu theo khóa: "b2-01:3" (Bộ 1), "b2-01:x3" (Bộ 2), "b2-01:y3" (Bộ 3)
   function getQ(id) {
     var p = id.split(':'), u = BY_ID[p[0]]; if (!u || p[1] == null) return null;
-    var q = p[1].charAt(0) === 'x' ? u.extra[+p[1].slice(1)] : (u.exercises || [])[+p[1]];
+    var c = p[1].charAt(0), q = c === 'x' ? u.extra[+p[1].slice(1)] : c === 'y' ? u.extra3[+p[1].slice(1)] : (u.exercises || [])[+p[1]];
     return q ? { u: u, q: q } : null;
   }
 
@@ -164,7 +166,7 @@
   function say(text) { TTS.speak(text, { rate: 0.92 }); }
   function sayBtn(text) { return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Nghe phát âm">🔊</button>'; }
   function kindBadge(u) { return u.kind === 'grammar' ? '<span class="badge g">Ngữ pháp</span>' : '<span class="badge v">Từ vựng</span>'; }
-  function unitPct(u) { var r = S.units[u.id]; return r && r.best != null ? r.best : r && r.best2 != null ? r.best2 : null; }
+  function unitPct(u) { var r = S.units[u.id]; return r && r.best != null ? r.best : r && r.best2 != null ? r.best2 : r && r.best3 != null ? r.best3 : null; }
 
   // ---------- Thẻ từ (Leitner 5 hộp) ----------
   var INTERVAL = [0, 1, 3, 7, 16, 35];
@@ -293,7 +295,7 @@
           return '<a class="card unit-card" href="#/unit/' + u.id + '">' +
             '<div class="row" style="justify-content:space-between"><span class="no">UNIT ' + u.no + '</span>' + kindBadge(u) + '</div>' +
             '<h3>' + esc(u.titleVi) + '</h3><span class="muted small">' + esc(u.title) + '</span>' +
-            '<div class="row small muted"><span>' + ((u.exercises || []).length + u.extra.length) + ' câu</span>' +
+            '<div class="row small muted"><span>' + ((u.exercises || []).length + u.extra.length + u.extra3.length) + ' câu</span>' +
             (u.vocab && u.vocab.length ? '<span>· ' + u.vocab.length + ' từ</span>' : '') +
             (p != null ? '<span class="badge done" style="margin-left:auto">' + p + '%</span>' : '') + '</div></a>';
         }).join('') + '</div>';
@@ -308,7 +310,7 @@
     var L = LEVELS[u.level], main = $('#main');
     var idx = UNITS.indexOf(u), prev = UNITS[idx - 1], next = UNITS[idx + 1];
     tab = tab || 'lesson';
-    var tabs = [['lesson', '📖 Bài học'], ['practice', '✍️ Luyện tập (' + ((u.exercises || []).length + u.extra.length) + ')']];
+    var tabs = [['lesson', '📖 Bài học'], ['practice', '✍️ Luyện tập (' + ((u.exercises || []).length + u.extra.length + u.extra3.length) + ')']];
     if (u.vocab && u.vocab.length) tabs.push(['vocab', '🗂️ Từ vựng (' + u.vocab.length + ')']);
     main.innerHTML = '<div class="narrow"><div class="crumbs"><a href="#/">Trang chủ</a> › <a href="#/level/' + L.id + '">' + L.name + '</a> › Unit ' + u.no + '</div>' +
       '<div class="row">' + kindBadge(u) + '<span class="muted small">Unit ' + u.no + ' · ' + L.name + '</span></div>' +
@@ -357,7 +359,7 @@
   // ---------- Bài tập ----------
   function qid(u, i) { return u.id + ':' + i; }
   function renderQ(q, n, id) {
-    var h = '<div class="q" data-qid="' + id + '"><div class="qn">Câu ' + n + ' · ' + ({ mc: 'Chọn đáp án', gap: 'Điền vào chỗ trống', rewrite: 'Viết lại câu' }[q.t] || '') + '</div>';
+    var h = '<div class="q" data-qid="' + id + '"><div class="qn">Câu ' + n + ' · ' + (q.t === 'gap' && /^Sửa lỗi:/.test(q.q) ? 'Tìm và sửa lỗi' : { mc: 'Chọn đáp án', gap: 'Điền vào chỗ trống', rewrite: 'Viết lại câu' }[q.t] || '') + '</div>';
     if (q.t === 'mc') {
       h += '<div class="qt">' + esc(q.q) + '</div><div class="opts">' + q.opts.map(function (o, i) {
         return '<button class="opt" type="button" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>';
@@ -367,8 +369,9 @@
         '<div class="lead">' + esc(q.lead) + '</div>' +
         '<form class="gapline"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Phần điền vào chỗ trống" placeholder="Nhập phần còn thiếu…"><button class="btn sm">Kiểm tra</button></form>';
     } else {
-      h += '<div class="qt">' + esc(q.q) + '</div>' +
-        '<form class="gapline"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Đáp án" placeholder="Nhập đáp án…"><button class="btn sm">Kiểm tra</button></form>';
+      var fix = /^Sửa lỗi:/.test(q.q);
+      h += '<div class="qt">' + (fix ? esc(q.q.replace(/^Sửa lỗi:\s*/, '')).replace(/\[([^\]]+)\]/, '<span class="err-part">$1</span>') : esc(q.q)) + '</div>' +
+        '<form class="gapline"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Đáp án" placeholder="' + (fix ? 'Gõ phần đúng thay cho phần gạch chân…' : 'Nhập đáp án…') + '"><button class="btn sm">Kiểm tra</button></form>';
     }
     return h + '<div class="fbwrap" aria-live="polite"></div></div>';
   }
@@ -377,16 +380,19 @@
   function practice(u, pane, set) {
     var base = (u.exercises || []).map(function (q, i) { return { q: q, id: qid(u, i) }; });
     var ext = u.extra.map(function (q, i) { return { q: q, id: u.id + ':x' + i }; });
-    if (!ext.length || (set !== '2' && set !== 'mix')) set = '1';
-    var items = set === '1' ? base : set === '2' ? ext : shuffle(base.concat(ext)).slice(0, 10);
+    var ext3 = u.extra3.map(function (q, i) { return { q: q, id: u.id + ':y' + i }; });
+    if (!(set === '2' && ext.length) && !(set === '3' && ext3.length) && !(set === 'mix' && (ext.length || ext3.length))) set = '1';
+    var items = set === '1' ? base : set === '2' ? ext : set === '3' ? ext3 : shuffle(base.concat(ext, ext3)).slice(0, 10);
     var r0 = S.units[u.id] || {};
     var res = {}; // index -> true/false
-    var sets = [['1', 'Bộ 1 · cơ bản (' + base.length + ')', r0.best], ['2', 'Bộ 2 · mở rộng (' + ext.length + ')', r0.best2], ['mix', '🔀 Trộn 10 câu', null]];
-    pane.innerHTML = (ext.length ? '<div class="filters" role="group" aria-label="Chọn bộ bài tập">' + sets.map(function (s) {
+    var sets = [['1', 'Bộ 1 · cơ bản (' + base.length + ')', r0.best], ['2', 'Bộ 2 · mở rộng (' + ext.length + ')', r0.best2], ['3', '🎓 Bộ 3 · kiểu đề thi (' + ext3.length + ')', r0.best3], ['mix', '🔀 Trộn 10 câu', null]]
+      .filter(function (s) { return (s[0] !== '2' || ext.length) && (s[0] !== '3' || ext3.length); });
+    pane.innerHTML = (ext.length || ext3.length ? '<div class="filters" role="group" aria-label="Chọn bộ bài tập">' + sets.map(function (s) {
         return '<a class="chip' + (s[0] === set ? ' on' : '') + '" href="#/unit/' + u.id + '/practice/' + s[0] + '"' + (s[0] === set ? ' aria-current="true"' : '') + '>' + s[1] +
           (s[2] != null ? ' · ' + s[2] + '%' : '') + '</a>';
       }).join('') + '</div>' : '') +
-      '<p class="muted">' + (set === 'mix' ? 'Mỗi lần vào là một bộ 10 câu khác nhau, trộn từ cả hai bộ: cách tốt để kiểm tra trí nhớ.' :
+      '<p class="muted">' + (set === 'mix' ? 'Mỗi lần vào là một bộ 10 câu khác nhau, trộn từ tất cả các bộ: cách tốt để kiểm tra trí nhớ.' : set === '3' ?
+        'Dạng bài như đề Cambridge: <b>viết lại câu có từ khóa</b> (giữ nguyên từ in hoa, điền cả từ khóa), <b>điền một từ</b>, <b>tìm và sửa lỗi</b> (gõ phần đúng thay cho phần trong [ngoặc]), chọn đáp án.' :
         'Làm lần lượt từng câu, đáp án và giải thích hiện ngay.') + ' Câu sai tự vào <a href="#/mistakes">Sổ lỗi sai</a>.</p>' +
       items.map(function (it, i) { return renderQ(it.q, i + 1, it.id); }).join('') +
       '<div class="card scorebar"><div><b id="sc">0</b> / ' + items.length + ' câu đúng · đã làm <span id="dn">0</span></div>' +
@@ -406,8 +412,9 @@
         var pct = Math.round(right / items.length * 100), r = S.units[u.id] = S.units[u.id] || {};
         if (set === '1') { r.last = pct; r.best = Math.max(r.best || 0, pct); r.tries = (r.tries || 0) + 1; }
         else if (set === '2') { r.last2 = pct; r.best2 = Math.max(r.best2 || 0, pct); r.tries2 = (r.tries2 || 0) + 1; }
+        else if (set === '3') { r.last3 = pct; r.best3 = Math.max(r.best3 || 0, pct); r.tries3 = (r.tries3 || 0) + 1; }
         else r.mix = (r.mix || 0) + 1;
-        var more = set === '1' && ext.length ? ' Làm tiếp Bộ 2 để nhớ lâu hơn.' : '';
+        var more = set === '1' && ext.length ? ' Làm tiếp Bộ 2 để nhớ lâu hơn.' : set === '2' && ext3.length ? ' Thử sức Bộ 3 kiểu đề thi nhé.' : '';
         toast(pct >= 80 ? 'Hoàn thành ' + pct + '%! Rất tốt 🎉' + more : 'Hoàn thành ' + pct + '%. Xem lại các câu sai nhé.');
         if (u.vocab && u.vocab.length) addUnitCards(u);
       }
