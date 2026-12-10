@@ -221,3 +221,23 @@ mark { background: color-mix(in srgb, var(--warn-bg) 80%, transparent); color: i
 .home-talk { display: flex; gap: 16px; align-items: center; margin-top: 14px; text-decoration: none; color: var(--text); }
 .home-talk .big { font-size: 2.2rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Ghi chú ---------- */
+.note-input { width: 100%; box-sizing: border-box; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+.note-input:focus { outline: 2px solid var(--accent, #6c7cff); outline-offset: 1px; }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.note.pinned { border-left: 4px solid var(--warn); }
+.note-body { white-space: normal; overflow-wrap: anywhere; line-height: 1.55; }
+.note-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: .85rem; }
+.note-acts { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.note-acts .btn.sm { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+.note-fab { position: fixed; right: 18px; bottom: 22px; z-index: 40; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--surface); box-shadow: 0 6px 20px rgba(0,0,0,.22); font-size: 1.45rem; cursor: pointer; }
+.note-fab:hover { filter: brightness(1.08); }
+.note-count { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--warn); color: #1d2133; font-size: .75rem; line-height: 20px; padding: 0 5px; }
+.note-sheet { position: fixed; right: 18px; bottom: 86px; z-index: 45; width: min(420px, calc(100% - 24px)); max-height: min(70vh, 620px); overflow: auto;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 10px 34px rgba(0,0,0,.3); }
+.note-sheet .note { background: var(--surface-2); }
+.home-notes { display: flex; gap: 16px; align-items: center; margin-top: 14px; text-decoration: none; color: var(--text); }
+.home-notes .big { font-size: 2.2rem; }
+@media (max-width: 760px) { .note-fab { bottom: 78px; right: 12px; width: 48px; height: 48px; } .note-sheet { right: 12px; left: 12px; width: auto; bottom: 134px; max-height: 60vh; } }

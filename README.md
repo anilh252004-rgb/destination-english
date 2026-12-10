@@ -6,6 +6,7 @@ Web tự học tiếng Anh cho người Việt, trình độ B2, C1, C2:
 - **1.607 bài tập** chấm ngay, có giải thích tiếng Việt: Bộ 1 cơ bản, Bộ 2 mở rộng, chế độ trộn 10 câu.
 - **68 hội thoại công việc** (kinh tế, vận tải, xe tải, chi phí, thu mua, đàm phán, xuất nhập khẩu) luyện **shadowing**: nghe, nhại theo, nhập vai, ghi âm, chấm phát âm.
 - **700+ từ vựng và cụm từ**, 89 mẫu câu, thẻ từ lặp lại ngắt quãng.
+- **Ghi chú cá nhân**: nút 📝 ghi nhanh trên mọi trang, gắn với bài đang học, tìm kiếm, ghim, tải về .txt.
 - **Sổ lỗi sai** và **kế hoạch 30 ngày**.
 
 Ví dụ trong bài gắn nhiều với công việc văn phòng, thu mua, logistics và xuất nhập khẩu.
@@ -29,6 +30,7 @@ Sau đó mở http://localhost:8790. Tiến độ học lưu trong trình duyệ
 | `assets/app.css` | Giao diện sáng/tối, responsive |
 | `data/*.js` | Nội dung các Unit (`window.DEST_UNITS`), bài tập bổ sung (`DEST_EXTRA`), hội thoại (`DEST_DIALOGUES`) |
 | `assets/talk.js` | Trang hội thoại và shadowing |
+| `assets/notes.js` | Trang ghi chú và nút ghi nhanh (lưu ở `S.notes`) |
 | `tools/check_data.js`, `tools/check_extra.js` | Kiểm tra dữ liệu |
 | `tools/build_dialogues.py` | Sinh `data/dialogues.js` từ dữ liệu hội thoại (giữ thứ tự cũ, chỉ thêm mới) |
 
