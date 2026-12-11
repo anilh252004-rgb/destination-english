@@ -471,7 +471,7 @@
         '</div></div>' +
         '<div class="grade"><button class="btn bad" data-g="0">Chưa nhớ<small>phím 1</small></button><button class="btn ghost" data-g="1">Hơi nhớ<small>phím 2</small></button><button class="btn ok" data-g="2">Nhớ rõ<small>phím 3</small></button></div></div>';
       var fc = $('#fc');
-      fc.onclick = function (e) { if (!e.target.closest('[data-say]')) fc.classList.toggle('flip'); };
+      fc.onclick = function (e) { if (!e.target.closest('[data-say], a')) fc.classList.toggle('flip'); };
       $all('[data-g]', main).forEach(function (b) { b.onclick = function () { grade(+b.dataset.g); }; });
     }
     function grade(g) {

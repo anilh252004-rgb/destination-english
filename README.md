@@ -7,6 +7,7 @@ Web tự học tiếng Anh cho người Việt, trình độ B2, C1, C2:
 - **68 hội thoại công việc** (kinh tế, vận tải, xe tải, chi phí, thu mua, đàm phán, xuất nhập khẩu) luyện **shadowing**: nghe, nhại theo, nhập vai, ghi âm, chấm phát âm.
 - **700+ từ vựng và cụm từ**, 89 mẫu câu, thẻ từ lặp lại ngắt quãng.
 - **Ghi chú cá nhân**: nút 📝 ghi nhanh trên mọi trang, gắn với bài đang học, tìm kiếm, ghim, tải về .txt.
+- **Tra từ Cambridge Dictionary**: bôi đen từ tiếng Anh bất kỳ hoặc bấm 📖 cạnh từ vựng để mở trang Cambridge (Anh–Việt / Anh–Anh) ở tab mới.
 - **Sổ lỗi sai** và **kế hoạch 30 ngày**.
 - **Hệ thống Ngữ pháp Thích ứng AI (`#/map`, `#/tutor` và tab `🧠 Mind Map & AI` trong từng Unit):**
   - **Đồ thị Tri thức B2 → C2 & Mind Map Cấu trúc**: trực quan hóa 27 Unit ngữ pháp theo 11 cụm chuyên đề, cầu nối nền tảng – biến đổi đề thi và độ làm chủ (Mastery & Ebbinghaus Retention) theo thời gian thực.
@@ -34,6 +35,7 @@ Sau đó mở http://localhost:8790. Tiến độ học lưu trong trình duyệ
 | `assets/app.css` | Giao diện sáng/tối, responsive |
 | `data/*.js` | Nội dung các Unit (`window.DEST_UNITS`), bài tập bổ sung (`DEST_EXTRA`), hội thoại (`DEST_DIALOGUES`) |
 | `assets/talk.js` | Trang hội thoại và shadowing |
+| `assets/dict.js` | Tra từ Cambridge Dictionary (chỉ mở liên kết, không nhúng nội dung) |
 | `assets/notes.js` | Trang ghi chú và nút ghi nhanh (lưu ở `S.notes`) |
 | `data/grammar_ai_data.js` | Đồ thị tri thức 27 Unit ngữ pháp, 18 quy tắc bắt lỗi, khung sinh đề động, Xưởng lắp câu, SRS & bài thực tế |
 | `assets/grammar_engine.js` | Động cơ AI thích ứng: Mastery/Retention, chẩn đoán lỗi sâu, sinh đề cá nhân hóa, Gia sư AI (`S.ai`) |
