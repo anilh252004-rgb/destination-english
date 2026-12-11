@@ -8,6 +8,10 @@ Web tự học tiếng Anh cho người Việt, trình độ B2, C1, C2:
 - **700+ từ vựng và cụm từ**, 89 mẫu câu, thẻ từ lặp lại ngắt quãng.
 - **Ghi chú cá nhân**: nút 📝 ghi nhanh trên mọi trang, gắn với bài đang học, tìm kiếm, ghim, tải về .txt.
 - **Sổ lỗi sai** và **kế hoạch 30 ngày**.
+- **Hệ thống Ngữ pháp Thích ứng AI (`#/map`, `#/tutor` và tab `🧠 Mind Map & AI` trong từng Unit):**
+  - **Đồ thị Tri thức B2 → C2 & Mind Map Cấu trúc**: trực quan hóa 27 Unit ngữ pháp theo 11 cụm chuyên đề, cầu nối nền tảng – biến đổi đề thi và độ làm chủ (Mastery & Ebbinghaus Retention) theo thời gian thực.
+  - **Gia sư AI & Chẩn đoán lỗi sâu**: phân tích 18 nhóm bẫy ngữ pháp người Việt hay mắc (trực tiếp ngay khi làm bài tập hoặc kiểm tra câu tiếng Anh tự viết), rada năng lực 11 cụm và tùy chỉnh ngữ cảnh (*Logistics & Thu mua*, *Kinh doanh*, *Tổng hợp*).
+  - **Bộ sinh đề luyện cá nhân hóa, Xưởng lắp câu (Sentence Builder), SRS Ngữ pháp chủ động & Phòng khám biên tập Email/Báo cáo thực tế**.
 
 Ví dụ trong bài gắn nhiều với công việc văn phòng, thu mua, logistics và xuất nhập khẩu.
 
@@ -31,7 +35,10 @@ Sau đó mở http://localhost:8790. Tiến độ học lưu trong trình duyệ
 | `data/*.js` | Nội dung các Unit (`window.DEST_UNITS`), bài tập bổ sung (`DEST_EXTRA`), hội thoại (`DEST_DIALOGUES`) |
 | `assets/talk.js` | Trang hội thoại và shadowing |
 | `assets/notes.js` | Trang ghi chú và nút ghi nhanh (lưu ở `S.notes`) |
-| `tools/check_data.js`, `tools/check_extra.js` | Kiểm tra dữ liệu |
+| `data/grammar_ai_data.js` | Đồ thị tri thức 27 Unit ngữ pháp, 18 quy tắc bắt lỗi, khung sinh đề động, Xưởng lắp câu, SRS & bài thực tế |
+| `assets/grammar_engine.js` | Động cơ AI thích ứng: Mastery/Retention, chẩn đoán lỗi sâu, sinh đề cá nhân hóa, Gia sư AI (`S.ai`) |
+| `assets/adaptive_ui.js`, `assets/adaptive_ai.css` | Giao diện `#/map`, `#/tutor`, bảng lộ trình AI trang chủ & tab `🧠 Mind Map & AI` trong từng Unit |
+| `tools/check_data.js`, `tools/check_extra.js`, `tools/check_ai.js` | Kiểm tra dữ liệu, bản quyền và kiểm thử tự động toàn bộ tính năng |
 | `tools/build_bo3.py`, `tools/check_bo3.js` | Sinh `data/extra3.js` từ `../bai_tap_bo3/*.md` và kiểm tra Bộ 3 |
 | `tools/build_dialogues.py` | Sinh `data/dialogues.js` từ dữ liệu hội thoại (giữ thứ tự cũ, chỉ thêm mới) |
 

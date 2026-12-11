@@ -242,3 +242,4 @@ mark { background: color-mix(in srgb, var(--warn-bg) 80%, transparent); color: i
 .home-notes .big { font-size: 2.2rem; }
 @media (max-width: 760px) { .note-fab { bottom: 78px; right: 12px; width: 48px; height: 48px; } .note-sheet { right: 12px; left: 12px; width: auto; bottom: 134px; max-height: 60vh; } }
 .err-part { text-decoration: underline wavy var(--warn); text-underline-offset: 4px; font-weight: 600; }
+.home-links { gap: 8px; flex-wrap: wrap; margin-top: 14px; }

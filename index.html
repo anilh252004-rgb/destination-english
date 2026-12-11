@@ -7,7 +7,8 @@
 <meta name="description" content="Web tự học ngữ pháp và từ vựng tiếng Anh B2, C1, C2 cho người Việt: bài giảng ngắn, hơn 1.900 bài tập chấm ngay, 68 hội thoại luyện shadowing, thẻ từ lặp lại ngắt quãng, kế hoạch 30 ngày.">
 <meta name="theme-color" content="#3f51b5">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
-<link rel="stylesheet" href="assets/app.css?v=7">
+<link rel="stylesheet" href="assets/app.css?v=8">
+<link rel="stylesheet" href="assets/adaptive_ai.css?v=1">
 <script>
   // Áp theme sớm để tránh nháy màn hình
   try { var s = JSON.parse(localStorage.getItem('destination.v1') || '{}');
@@ -20,6 +21,8 @@
   <a class="brand" href="#/"><span class="logo" aria-hidden="true">🧭</span><span>Destination Path</span></a>
   <nav class="nav" aria-label="Menu chính">
     <a href="#/" data-nav="home">Trang chủ</a>
+    <a href="#/map" data-nav="map">Sơ đồ AI</a>
+    <a href="#/tutor" data-nav="tutor">Gia sư AI</a>
     <a href="#/level/b2" data-nav="b2">B2</a>
     <a href="#/level/c1c2" data-nav="c1c2">C1–C2</a>
     <a href="#/talk" data-nav="talk">Hội thoại</a>
@@ -33,11 +36,12 @@
 <main id="main" tabindex="-1"><p class="empty">⏳ Đang tải bài học…</p></main>
 <nav class="bottom-nav" aria-label="Menu nhanh">
   <a href="#/" data-nav="home"><span>🏠</span>Chủ</a>
+  <a href="#/map" data-nav="map"><span>🗺️</span>Sơ đồ</a>
+  <a href="#/tutor" data-nav="tutor"><span>🤖</span>Gia sư</a>
   <a href="#/level/b2" data-nav="b2"><span>📘</span>B2</a>
   <a href="#/level/c1c2" data-nav="c1c2"><span>📕</span>C1–C2</a>
   <a href="#/talk" data-nav="talk"><span>🗣️</span>Nói</a>
   <a href="#/cards" data-nav="cards"><span>🃏</span>Thẻ</a>
-  <a href="#/plan" data-nav="plan"><span>📅</span>30 ngày</a>
 </nav>
 <footer class="foot">
   Nội dung bài giảng và bài tập do dự án tự biên soạn theo các chủ điểm ngữ pháp – từ vựng trình độ B2–C2.
@@ -53,8 +57,11 @@
 <script src="data/extra_c1c2_part2.js?v=1"></script>
 <script src="data/extra3.js?v=1"></script>
 <script src="data/dialogues.js?v=2"></script>
-<script src="assets/app.js?v=7"></script>
+<script src="data/grammar_ai_data.js?v=2"></script>
+<script src="assets/app.js?v=8"></script>
 <script src="assets/talk.js?v=3"></script>
 <script src="assets/notes.js?v=1"></script>
+<script src="assets/grammar_engine.js?v=3"></script>
+<script src="assets/adaptive_ui.js?v=1"></script>
 </body>
 </html>

@@ -275,6 +275,7 @@
       '</div>' +
       (window.DEST_DIALOGUES ? '<a class="card home-talk" href="#/talk"><span class="big">🗣️</span><span><b>Hội thoại công việc · Shadowing</b><br><span class="small muted">' + window.DEST_DIALOGUES.dialogues.length + ' đoạn hội thoại kinh tế, logistics, thu mua: nghe, nhại theo, nhập vai, chấm phát âm.</span></span></a>' : '') +
       '<a class="card home-notes" href="#/notes"><span class="big">📝</span><span><b>Ghi chú của tôi</b><br><span class="small muted">' + ((S.notes || []).length ? (S.notes.length + ' ghi chú. Mở ra ôn lại điều cần nhớ.') : 'Ghi lại mẹo, cụm từ, lỗi hay mắc. Bấm nút 📝 ở góc màn hình khi đang học.') + '</span></span></a>' +
+      '<div class="row home-links"><a class="btn ghost sm" href="#/plan">📅 Kế hoạch 30 ngày</a><a class="btn ghost sm" href="#/mistakes">📕 Sổ lỗi sai' + (Object.keys(S.wrong).length ? ' (' + Object.keys(S.wrong).length + ')' : '') + '</a><a class="btn ghost sm" href="#/notes">📝 Ghi chú</a></div>' +
       (UNITS.length ? '' : '<div class="card empty" style="margin-top:16px">Chưa có dữ liệu bài học. Kiểm tra thư mục <code>data/</code>.</div>');
   }
 
