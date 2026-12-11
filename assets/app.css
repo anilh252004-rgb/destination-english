@@ -249,3 +249,19 @@ mark { background: color-mix(in srgb, var(--warn-bg) 80%, transparent); color: i
 .dict-pop { position: fixed; z-index: 70; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); color: var(--text);
   border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.25); max-width: calc(100% - 16px); flex-wrap: wrap; }
 .dict-pop .btn.sm { min-height: 30px; padding: 3px 10px; }
+
+/* ---------- Từ của tôi ---------- */
+.mw-form { display: grid; gap: 10px; }
+.mw-form label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+.mw-form .note-input { font-weight: 400; }
+.mw-form select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.mw-row { display: flex; align-items: end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mw-msg { margin: 0; min-height: 1em; }
+.mw-bulk { margin-top: 14px; } .mw-bulk summary { cursor: pointer; }
+.mw-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mw-head .w { font-size: 1.08rem; }
+.mw-box { margin-left: auto; font-size: .78rem; color: var(--muted); background: var(--surface-2); border-radius: 999px; padding: 2px 8px; }
+.mw-ex { margin-top: 4px; font-style: italic; }
+.mw-sheet { bottom: auto; top: 76px; }
+@media (max-width: 760px) { .mw-sheet { top: 64px; bottom: auto; max-height: calc(100vh - 150px); } }
+.dict-pop[hidden], .note-fab[hidden], .note-count[hidden] { display: none !important; }

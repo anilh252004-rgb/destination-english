@@ -183,6 +183,8 @@
         out.push({ key: 'dlgw#' + i, v: { en: w.en, pos: w.pos, vi: w.vi, ex: d ? exampleFor(d, w.en) : '' }, src: d ? 'Hội thoại ' + d.id + ' · ' + d.titleVi : 'Từ vựng hội thoại' });
       });
     }
+    // Từ của tôi (assets/mywords.js): người học tự thêm, khóa thẻ "my#<id>"
+    (S.myWords || []).forEach(function (w) { out.push({ key: 'my#' + w.id, v: { en: w.en, pos: w.pos, vi: w.vi, ex: w.ex }, src: '🗂️ Từ của tôi' + (w.src ? ' · ' + w.src : '') }); });
     return out;
   }
   function dueCards() {
@@ -213,7 +215,7 @@
   // Cho phép file khác (assets/talk.js) đăng ký trang mới
   window.DP = {
     ROUTES: null, S: S, save: save, esc: esc, rich: rich, $: $, $all: $all, norm: norm, toast: toast, say: say, sayBtn: sayBtn, tts: TTS,
-    today: today, touchStreak: touchStreak, addCardKeys: addCardKeys, renderQ: function (q, n, id) { return renderQ(q, n, id); },
+    today: today, touchStreak: touchStreak, addCardKeys: addCardKeys, allCards: function () { return allCards(); }, renderQ: function (q, n, id) { return renderQ(q, n, id); },
     nav: {}
   };
   function route() {
@@ -275,7 +277,7 @@
       '</div>' +
       (window.DEST_DIALOGUES ? '<a class="card home-talk" href="#/talk"><span class="big">🗣️</span><span><b>Hội thoại công việc · Shadowing</b><br><span class="small muted">' + window.DEST_DIALOGUES.dialogues.length + ' đoạn hội thoại kinh tế, logistics, thu mua: nghe, nhại theo, nhập vai, chấm phát âm.</span></span></a>' : '') +
       '<a class="card home-notes" href="#/notes"><span class="big">📝</span><span><b>Ghi chú của tôi</b><br><span class="small muted">' + ((S.notes || []).length ? (S.notes.length + ' ghi chú. Mở ra ôn lại điều cần nhớ.') : 'Ghi lại mẹo, cụm từ, lỗi hay mắc. Bấm nút 📝 ở góc màn hình khi đang học.') + '</span></span></a>' +
-      '<div class="row home-links"><a class="btn ghost sm" href="#/plan">📅 Kế hoạch 30 ngày</a><a class="btn ghost sm" href="#/mistakes">📕 Sổ lỗi sai' + (Object.keys(S.wrong).length ? ' (' + Object.keys(S.wrong).length + ')' : '') + '</a><a class="btn ghost sm" href="#/notes">📝 Ghi chú</a></div>' +
+      '<div class="row home-links"><a class="btn ghost sm" href="#/plan">📅 Kế hoạch 30 ngày</a><a class="btn ghost sm" href="#/mistakes">📕 Sổ lỗi sai' + (Object.keys(S.wrong).length ? ' (' + Object.keys(S.wrong).length + ')' : '') + '</a><a class="btn ghost sm" href="#/notes">📝 Ghi chú</a><a class="btn ghost sm" href="#/words">🗂️ Từ của tôi' + ((S.myWords || []).length ? ' (' + S.myWords.length + ')' : '') + '</a></div>' +
       (UNITS.length ? '' : '<div class="card empty" style="margin-top:16px">Chưa có dữ liệu bài học. Kiểm tra thư mục <code>data/</code>.</div>');
   }
 
@@ -452,7 +454,7 @@
     var main = $('#main'), queue = shuffle(dueCards()), total = Object.keys(S.cards).length;
     function draw() {
       if (!total) {
-        main.innerHTML = '<div class="narrow"><h1>Thẻ từ</h1><div class="card empty"><p>Bạn chưa có thẻ nào.</p><p>Vào tab <b>Từ vựng</b> của một Unit và bấm <b>Thêm vào thẻ</b>, hoặc làm xong bài tập của Unit từ vựng (thẻ tự được thêm).</p>' +
+        main.innerHTML = '<div class="narrow"><h1>Thẻ từ</h1><div class="card empty"><p>Bạn chưa có thẻ nào.</p><p>Vào tab <b>Từ vựng</b> của một Unit và bấm <b>Thêm vào thẻ</b>, hoặc làm xong bài tập của Unit từ vựng (thẻ tự được thêm). Gặp từ mới ở bất cứ đâu? Thêm ở <a href="#/words">🗂️ Từ của tôi</a>.</p>' +
           '<a class="btn" href="#/level/b2">Chọn Unit B2</a></div></div>';
         return;
       }

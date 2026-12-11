@@ -52,7 +52,10 @@
     var r = sel.getRangeAt(0).getBoundingClientRect();
     pop.innerHTML = '<span class="small muted">📖 “' + esc(q) + '”</span>' +
       '<a class="btn sm" href="' + esc(url(q)) + '" target="_blank" rel="noopener noreferrer">Anh–Việt</a>' +
-      '<a class="btn ghost sm" href="' + esc(url(q, 'english')) + '" target="_blank" rel="noopener noreferrer">Anh–Anh</a>';
+      '<a class="btn ghost sm" href="' + esc(url(q, 'english')) + '" target="_blank" rel="noopener noreferrer">Anh–Anh</a>' +
+      (DP.myWords ? '<button class="btn ghost sm" type="button" data-addword>＋ Thêm thẻ</button>' : '');
+    pop._word = t.replace(/[.,;:!?"“”()]+$/g, '').replace(/^["“(]+/, '');
+    pop._ex = sentenceOf(node, pop._word);
     pop.hidden = false;
     var w = pop.offsetWidth, h = pop.offsetHeight;
     var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
@@ -68,5 +71,22 @@
   document.addEventListener('selectionchange', function () { var s = window.getSelection(); if (!s || s.isCollapsed) { clearTimeout(t0); setTimeout(function () { if (window.getSelection().isCollapsed) hide(); }, 200); } });
   window.addEventListener('scroll', hide, { passive: true });
   window.addEventListener('hashchange', hide);
-  pop.addEventListener('click', function (e) { if (e.target.closest('a')) setTimeout(hide, 100); });
+  pop.addEventListener('click', function (e) {
+    if (e.target.closest('a')) setTimeout(hide, 100);
+    if (e.target.closest('[data-addword]') && DP.myWords) {
+      var h = document.querySelector('#main h1');
+      DP.myWords.open(pop._word, pop._ex, h ? h.textContent.trim().slice(0, 60) : '');
+      hide(); window.getSelection().removeAllRanges();
+    }
+  });
+  // Câu tiếng Anh chứa từ được bôi đen (làm câu ví dụ cho thẻ)
+  function sentenceOf(node, word) {
+    var block = node.closest('p, li, td, .qt, .lead, .bubble, .en, .face, blockquote, h2, h3') || node;
+    var txt = block.textContent.replace(/\s+/g, ' ').trim();
+    var parts = txt.match(/[^.!?]+[.!?]?/g) || [txt], w = word.toLowerCase();
+    var hit = parts.filter(function (p) { return p.toLowerCase().indexOf(w) >= 0; })[0] || '';
+    hit = hit.replace(/[🔊🐢📖]/g, '').trim();
+    // Bỏ nếu là câu tiếng Việt hoặc quá dài
+    return hit && hit.length <= 250 && !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(hit) ? hit : '';
+  }
 })();
