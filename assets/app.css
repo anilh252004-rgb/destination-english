@@ -265,3 +265,7 @@ mark { background: color-mix(in srgb, var(--warn-bg) 80%, transparent); color: i
 .mw-sheet { bottom: auto; top: 76px; }
 @media (max-width: 760px) { .mw-sheet { top: 64px; bottom: auto; max-height: calc(100vh - 150px); } }
 .dict-pop[hidden], .note-fab[hidden], .note-count[hidden] { display: none !important; }
+
+/* ---------- Sao lưu ---------- */
+.bk-ok { border-color: var(--ok, #2e9d5b); }
+.bk-err { color: var(--bad, #c0392b); font-weight: 600; }

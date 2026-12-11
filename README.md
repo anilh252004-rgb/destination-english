@@ -9,6 +9,7 @@ Web tự học tiếng Anh cho người Việt, trình độ B2, C1, C2:
 - **Ghi chú cá nhân**: nút 📝 ghi nhanh trên mọi trang, gắn với bài đang học, tìm kiếm, ghim, tải về .txt.
 - **Tra từ Cambridge Dictionary**: bôi đen từ tiếng Anh bất kỳ hoặc bấm 📖 cạnh từ vựng để mở trang Cambridge (Anh–Việt / Anh–Anh) ở tab mới.
 - **Từ của tôi**: tự thêm từ mới (gõ tay, nhập nhiều dòng, hoặc bôi đen từ trên web → ＋ Thêm thẻ); từ tự vào bộ thẻ ôn, tải về .csv.
+- **Sao lưu / Khôi phục** (`#/backup`): tải tiến độ thành file .json, khôi phục ở máy khác theo kiểu gộp hoặc thay thế, có hoàn tác.
 - **Sổ lỗi sai** và **kế hoạch 30 ngày**.
 - **Hệ thống Ngữ pháp Thích ứng AI (`#/map`, `#/tutor` và tab `🧠 Mind Map & AI` trong từng Unit):**
   - **Đồ thị Tri thức B2 → C2 & Mind Map Cấu trúc**: trực quan hóa 27 Unit ngữ pháp theo 11 cụm chuyên đề, cầu nối nền tảng – biến đổi đề thi và độ làm chủ (Mastery & Ebbinghaus Retention) theo thời gian thực.
@@ -37,6 +38,7 @@ Sau đó mở http://localhost:8790. Tiến độ học lưu trong trình duyệ
 | `data/*.js` | Nội dung các Unit (`window.DEST_UNITS`), bài tập bổ sung (`DEST_EXTRA`), hội thoại (`DEST_DIALOGUES`) |
 | `assets/talk.js` | Trang hội thoại và shadowing |
 | `assets/mywords.js` | Trang Từ của tôi và khung thêm thẻ nhanh (lưu ở `S.myWords`, khóa thẻ `my#id`) |
+| `assets/backup.js` | Sao lưu / khôi phục tiến độ bằng file .json (bỏ khóa Gemini), gộp hoặc thay thế, hoàn tác |
 | `assets/dict.js` | Tra từ Cambridge Dictionary (chỉ mở liên kết, không nhúng nội dung) |
 | `assets/notes.js` | Trang ghi chú và nút ghi nhanh (lưu ở `S.notes`) |
 | `data/grammar_ai_data.js` | Đồ thị tri thức 27 Unit ngữ pháp, 18 quy tắc bắt lỗi, khung sinh đề động, Xưởng lắp câu, SRS & bài thực tế |
